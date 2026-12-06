@@ -82,6 +82,24 @@ If after running winecfg, mono doesn´t show after doing ``` ls ~/.wine/drive_c/
 * Wait and let it do it's thing.
 * Either because it completes all operations or something went wrong, you will see the following ```Press Enter to finish the program...```
 * If everythign was fine, you now has a local mod and you will need to set your launch options with ```MODPATH=Mods/``` instead of ```STEAMMOD=``` This local mod is located at ```/steamapps/common/Star Wars Empire at War/corruption/Mods``` within the steam folder
+
+## Batch mode and submods (v1.1.0)
+You can also run the tool from anywhere and pass the mods as arguments, either Workshop IDs or paths to mod folders:
+```
+bash EAWM_BUILD.sh 1125571106 2794270450        # pack several mods, one after another
+bash EAWM_BUILD.sh 1125571106:2794270450        # pack a parent mod, then a submod that runs on top of it
+bash EAWM_BUILD.sh 1770851727:2794270450:3690009359   # a stack of several submods, bottom to top
+bash EAWM_BUILD.sh STEAMMOD=3690009359 STEAMMOD=2794270450 STEAMMOD=1770851727   # or paste your launch options
+bash EAWM_BUILD.sh --help
+```
+* Steam libraries are found automatically, including extra libraries on other drives (`libraryfolders.vdf`) and Flatpak Steam.
+* Each mod's megs get a unique name (`<ID>_Textures_N.meg`, `<ID>_Models_N.meg`). When you load a parent and a submod together, the submod's megs no longer hide the parent's.
+* Submods can be stacked as deep as you like. Each mod's `megafiles.xml` lists the megs of every mod below it first and then its own, so higher mods override lower ones.
+* You can paste your Steam launch options (`STEAMMOD=...` entries, top-most mod first, as Steam uses them) straight onto the command line; `%command%` is ignored.
+* At the end, the tool prints the matching launch line for each mod, e.g. `MODPATH=Mods/3690009359 MODPATH=Mods/2794270450 MODPATH=Mods/1770851727`.
+* Running the tool again on a mod deletes its previous output first, so rebuilding after a Workshop update is clean.
+* If one mod fails, the others still get built. The summary at the end shows OK/FAILED for each mod.
+
 # Troubleshooting
 * Most problems will be related to some requirement that wasn't fullfiled
 * For any problem a ```EAWM_log.txt``` file should show up in the same location, if the problem is not clear, feel free to open an issue on this git uploading the log.
@@ -173,3 +191,5 @@ Installing rsync for example on Linux Mint:
 [Lukas Grünwald](https://github.com/gruenwaldlk/eaw-build) For creating the Eaw-build tool(yvaw-build.exe)
 
 OldPalSteve Testing and Feedback
+
+Brian Zschau: v1.1.0 fork (batch mode, submod support, texture/model packing fixes)

@@ -42,3 +42,14 @@ If after running winecfg, mono doesn´t show, reinstall wine and run winecfg aga
 # Troubleshooting
 * Most problems will be related to some requirement that wasn't fullfiled
 * For any problem a ```EAWM_log.txt``` file should show up in the same location, if the problem is not clear, feel free to open an issue on this git uploading the log.
+
+# Batch mode and submods (v1.1.0)
+Run from anywhere and pass Workshop IDs or mod folder paths:
+  bash EAWM_BUILD.sh 1125571106 2794270450     pack several mods
+  bash EAWM_BUILD.sh 1125571106:2794270450     pack a parent mod, then a submod on top of it
+  bash EAWM_BUILD.sh 1770851727:2794270450:3690009359     several stacked submods, bottom to top
+  bash EAWM_BUILD.sh STEAMMOD=3690009359 STEAMMOD=2794270450 STEAMMOD=1770851727
+                                               same, pasted from Steam launch options (top-most first)
+  bash EAWM_BUILD.sh --help
+Megs are named <ID>_Textures_N.meg / <ID>_Models_N.meg so a parent and its submod never clash.
+For submods, launch with the line printed at the end, e.g. MODPATH=Mods/3690009359 MODPATH=Mods/2794270450 MODPATH=Mods/1770851727
