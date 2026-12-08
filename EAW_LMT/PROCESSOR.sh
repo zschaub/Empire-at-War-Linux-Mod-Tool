@@ -74,8 +74,11 @@ _BUILD_MOD_STEPS()
 
     SPACE_CHECK "$data/ART"
 
-    echo "Copying miscellaneous files"
-    rsync -a --exclude='/ART/MODELS/' --exclude='/ART/TEXTURES/' --exclude='/megafiles.xml' \
+    local misc_size
+    misc_size=$(du -sb --exclude="$data/ART/MODELS" --exclude="$data/ART/TEXTURES" "$data" 2>/dev/null | cut -f1)
+    echo "Copying miscellaneous files (${misc_size:+$(numfmt --to=iec "$misc_size"), }this can take a few minutes)"
+    rsync -a --info=progress2 --no-inc-recursive \
+        --exclude='/ART/MODELS/' --exclude='/ART/TEXTURES/' --exclude='/megafiles.xml' \
         "$data/" "$F_DEST/" || { echo "ERROR: copying miscellaneous files failed"; return 1; }
 
     PROCESS_ART_FOLDER TEXTURES "$data/ART/TEXTURES" "$F_DEST/ART/TEXTURES" "$work" "dds tga" TEXTURES || return 1

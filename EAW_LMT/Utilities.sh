@@ -195,7 +195,13 @@ Pack_func()
     local folder=$1
     local rel=${folder#"$TOOL_DIR"/}           # yvaw-build gets a path relative to the tool folder
     echo "Running yvaw-build.exe for $rel"
-    ( cd "$TOOL_DIR" && wine cmd /c ".\\yvaw-build.exe cook" "$rel" "$rel" )
+    # Distro-packaged Wine Mono (e.g. Fedora) needs the 32-bit MinGW runtime DLLs,
+    # which live outside Wine's search path; add them through WINEPATH.
+    local mingw32_bin=/usr/i686-w64-mingw32/sys-root/mingw/bin winepath=${WINEPATH:-}
+    if [[ -d "$mingw32_bin" ]]; then
+        winepath="Z:${mingw32_bin//\//\\}${winepath:+;$winepath}"
+    fi
+    ( cd "$TOOL_DIR" && WINEPATH="$winepath" wine cmd /c ".\\yvaw-build.exe cook" "$rel" "$rel" )
     local rc=$?
     if (( rc != 0 )); then
         echo "ERROR: yvaw-build.exe failed (exit code $rc) for $rel"

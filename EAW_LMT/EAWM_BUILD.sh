@@ -74,8 +74,24 @@ INITIAL_CHECK()
     fi
 
     local prefix="${WINEPREFIX:-$HOME/.wine}"
-    if [[ ! -d "$prefix/drive_c/windows/mono" ]]; then
-        echo "WARNING: Wine Mono not found in $prefix/drive_c/windows/mono"
+    local mono_dir mono_found=""
+    for mono_dir in "$prefix/drive_c/windows/mono" /usr/share/wine/mono /usr/lib/wine/mono \
+                    /usr/lib64/wine/mono /opt/wine*/share/wine/mono; do
+        [[ -d "$mono_dir" ]] && [[ -n "$(ls -A "$mono_dir" 2>/dev/null)" ]] && { mono_found=$mono_dir; break; }
+    done
+    if [[ -n "$mono_found" ]]; then
+        echo "Wine Mono found in $mono_found"
+        # Distro-packaged Mono (Fedora's wine-mono) links its 32-bit runtime against
+        # libgcc_s_dw2-1.dll but does not pull in the package that ships it.
+        if [[ "$mono_found" != "$prefix"/* ]] \
+           && grep -qa 'libgcc_s_dw2-1.dll' "$mono_found"/*/bin/libmono-2.0-x86.dll 2>/dev/null \
+           && [[ ! -f /usr/i686-w64-mingw32/sys-root/mingw/bin/libgcc_s_dw2-1.dll ]]; then
+            echo "WARNING: Wine Mono needs libgcc_s_dw2-1.dll, which is not installed."
+            echo "         Packing will fail with 'Could not load Mono'. Install it with:"
+            echo "             Fedora: sudo dnf install mingw32-libgcc mingw32-winpthreads"
+        fi
+    else
+        echo "WARNING: Wine Mono not found (checked $prefix/drive_c/windows/mono and /usr/share/wine/mono)"
         echo "         Run winecfg once to install it. Packing will likely fail without it."
     fi
 
